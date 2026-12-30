@@ -60,22 +60,21 @@
 </head>
 
 <body>
-    <dialog id="holiday" aria-labelledby="gift-title">
+    <dialog id="holiday" closedby="none" aria-labelledby="gift-title">
         <div class="winter-scene" aria-hidden="true"></div>
         <div class="gift-card">
-            <div class="noel-brand">✦ &nbsp; ORBIT TECH &nbsp; ✦</div>
-            <h2 id="gift-title" tabindex="-1" autofocus>A gift from Santa</h2>
-            <p>Pick a present to start the celebration.</p>
+            <div class="noel-brand"><img src="Enoch.png" alt=""> ORBIT TECH</div>
+            <h2 id="gift-title" tabindex="-1" autofocus>A gift from <em>Santa</em></h2>
+            <p>Choose a gift to unwrap your Christmas surprise.</p>
             <div class="presents">
-                <button aria-label="Open Santa’s red gift"></button>
+                <button aria-label="Open Santa’s black and gold gift"></button>
                 <button aria-label="Open Santa’s gold gift"></button>
-                <button aria-label="Open Santa’s green gift"></button>
+                <button aria-label="Open Santa’s champagne gift"></button>
             </div>
-            <small>♫ &nbsp; Opens with music and fireworks</small>
-            <button id="quiet-entry">Enter without sound &nbsp; →</button>
+            <small>♫ &nbsp; Music &amp; fireworks with every gift</small>
         </div>
     </dialog>
-    <audio id="carol" loop preload="metadata" src="assets/noel.mp3"></audio>
+    <audio id="carol" loop preload="auto" src="assets/noel.mp3"></audio>
     <button id="holiday-sound" hidden>♫ Sound off</button>
     <canvas id="sky" aria-hidden="true"></canvas>
     <div id="wishes" role="status" hidden></div>
