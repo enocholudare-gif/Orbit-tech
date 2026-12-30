@@ -183,18 +183,25 @@ app.post('/api/login', (req, res) => {
     return res.status(401).json({ error: 'Invalid credentials' });
 });
 
-const NOTIFICATION_RECIPIENT = process.env.NOTIFICATION_EMAIL || 'orbitnewsblog@gmail.com';
+const mailSender = process.env.EMAIL_USER || 'orbitnewsblog@gmail.com';
+const NOTIFICATION_RECIPIENT = process.env.NOTIFICATION_EMAIL || mailSender;
+const escapeEmailText = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const signature = fs.readFileSync(path.join(__dirname, 'assets', 'email-signature.html'), 'utf8')
+    .replaceAll('info@orbittech.com.ng', () => escapeEmailText(mailSender));
+const plainSignature = 'Oludare Enoch | Founder & CEO, Orbit Tech\n+234 701 076 5268 | ' + mailSender + ' | https://orbittech.com.ng';
 
 function createTransporter() {
     const host = process.env.SMTP_HOST || 'smtp.gmail.com';
     const port = parseInt(process.env.SMTP_PORT || '587', 10);
-    const user = process.env.EMAIL_USER || 'orbitnewsblog@gmail.com';
+    const user = mailSender;
     const pass = process.env.EMAIL_PASS || '';
 
     return nodemailer.createTransport({
         host,
         port,
         secure: port === 465,
+        requireTLS: port !== 465,
         auth: {
             user,
             pass
@@ -202,7 +209,7 @@ function createTransporter() {
     });
 }
 
-async function sendNotificationEmail({ subject, text, html, replyTo }) {
+async function sendNotificationEmail({ subject, text, replyTo }) {
     if (!process.env.EMAIL_PASS || process.env.EMAIL_PASS === 'your-google-app-password') {
         console.log(`[SMTP Queued] Notification for ${NOTIFICATION_RECIPIENT}: "${subject}" (Add EMAIL_PASS to .env for live dispatch)`);
         return false;
@@ -210,12 +217,12 @@ async function sendNotificationEmail({ subject, text, html, replyTo }) {
     try {
         const transporter = createTransporter();
         await transporter.sendMail({
-            from: `"Orbit Tech" <${process.env.EMAIL_USER || 'orbitnewsblog@gmail.com'}>`,
+            from: `"Orbit Tech" <${mailSender}>`,
             to: NOTIFICATION_RECIPIENT,
-            replyTo: replyTo || process.env.EMAIL_USER || 'orbitnewsblog@gmail.com',
+            replyTo: replyTo || mailSender,
             subject: subject,
-            text: text,
-            html: html || undefined
+            text: text + "\n\n" + plainSignature,
+            html: `<div style="font:15px/1.6 Arial,sans-serif;margin-bottom:20px">${escapeEmailText(text).replaceAll("\n", "<br>")}</div>${signature}`
         });
         console.log(`[SMTP Success] Email delivered to ${NOTIFICATION_RECIPIENT}: ${subject}`);
         return true;
@@ -255,7 +262,6 @@ app.post('/api/contact', async (req, res) => {
         return res.status(500).json({ error: 'Failed to save message' });
     }
 
-    // Attempt SMTP delivery to orbitnewsblog@gmail.com
     await sendNotificationEmail({
         subject: `New Project Inquiry from ${name} (${service || 'General'})`,
         replyTo: email,
@@ -275,15 +281,7 @@ app.post('/api/send-proposal', requireAuth, async (req, res) => {
     }
 
     try {
-        const transporter = nodemailer.createTransport({
-            host: 'smtp.gmail.com',
-            port: 587,
-            secure: false,
-            auth: {
-                user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASS
-            }
-        });
+        const transporter = createTransporter();
 
         const htmlContent = `
         <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
@@ -310,16 +308,12 @@ app.post('/api/send-proposal', requireAuth, async (req, res) => {
             
             <p>To move forward, please reply directly to this email, and we will prepare the necessary agreements.</p>
             
-            <div style="margin-top: 30px; font-size: 0.8em; color: #777; border-top: 1px solid #ddd; padding-top: 10px; text-align: center;">
-                <p><strong>Orbit Tech</strong><br>
-                <em>Innovating the Future of Tech.</em></p>
-                <p style="font-size: 0.85em; color: #aaa;">This is an automated formal proposal from Orbit Tech.</p>
-            </div>
+            ${signature}
         </div>
         `;
 
         const mailOptions = {
-            from: `"Orbit Tech" <${process.env.EMAIL_USER}>`,
+            from: `"Orbit Tech" <${mailSender}>`,
             to: clientEmail,
             subject: `Project Proposal: ${projectTitle} - Orbit Tech`,
             html: htmlContent
@@ -342,15 +336,7 @@ app.post('/api/send-invoice', requireAuth, async (req, res) => {
     }
 
     try {
-        const transporter = nodemailer.createTransport({
-            host: 'smtp.gmail.com',
-            port: 587,
-            secure: false,
-            auth: {
-                user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASS
-            }
-        });
+        const transporter = createTransporter();
 
         const invoiceNumber = 'INV-' + Math.floor(100000 + Math.random() * 900000);
         const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -409,11 +395,7 @@ app.post('/api/send-invoice', requireAuth, async (req, res) => {
                 </p>
             </div>
             
-            <!-- Footer -->
-            <div style="background-color: #f9f9f9; padding: 20px; text-align: center; border-top: 1px solid #eeeeee;">
-                <p style="color: #1a1a1a; font-weight: bold; margin: 0 0 5px 0; font-size: 14px;">Orbit Tech</p>
-                <p style="color: #888888; margin: 0; font-size: 12px;">Innovating the Future of Tech.</p>
-            </div>
+            ${signature}
         </div>
         `;
 
@@ -424,7 +406,7 @@ app.post('/api/send-invoice', requireAuth, async (req, res) => {
         doc.on('end', async () => {
             const pdfData = Buffer.concat(buffers);
             const mailOptions = {
-                from: `"Orbit Tech" <${process.env.EMAIL_USER}>`,
+                from: `"Orbit Tech" <${mailSender}>`,
                 to: clientEmail,
                 subject: `Billing Invoice: ${description} - Orbit Tech`,
                 html: htmlContent,
@@ -511,7 +493,7 @@ app.post('/api/send-invoice', requireAuth, async (req, res) => {
             document.fillColor('#777777').fontSize(10).font('Helvetica')
                     .text('Thank you for choosing Orbit Tech.', 50, footerTop + 15, { align: 'center' });
             document.fillColor('#b8860b').fontSize(10).font('Helvetica-Bold')
-                    .text('To pay, please contact us on WhatsApp: +234 701 076 5268 or email: orbitnewsblog@gmail.com', 50, footerTop + 30, { align: 'center' });
+                    .text('To pay, please contact us on WhatsApp: +234 701 076 5268 or email: ' + mailSender, 50, footerTop + 30, { align: 'center' });
         };
         
         generatePdfLayout(doc, invoiceNumber, currentDate, companyRc, clientName, clientEmail, description, amount, dueDate);
@@ -609,7 +591,7 @@ app.post('/api/download-invoice-pdf', requireAuth, async (req, res) => {
             document.fillColor('#777777').fontSize(10).font('Helvetica')
                     .text('Thank you for choosing Orbit Tech.', 50, footerTop + 15, { align: 'center' });
             document.fillColor('#b8860b').fontSize(10).font('Helvetica-Bold')
-                    .text('To pay, please contact us on WhatsApp: +234 701 076 5268 or email: orbitnewsblog@gmail.com', 50, footerTop + 30, { align: 'center' });
+                    .text('To pay, please contact us on WhatsApp: +234 701 076 5268 or email: ' + mailSender, 50, footerTop + 30, { align: 'center' });
         };
         
         generatePdfLayout(doc, invoiceNumber, currentDate, companyRc, clientName, clientEmail, description, amount, dueDate);
