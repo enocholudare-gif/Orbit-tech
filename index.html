@@ -6,14 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Orbit Tech | Smart Digital Solutions & Automation</title>
 
-    <!-- Favicon & PWA App Icons -->
+    <!-- Site icons -->
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#FFD700">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Orbit Tech">
 
     <!-- SEO Meta Tags -->
     <meta name="description"
@@ -128,10 +124,7 @@
             </nav>
 
             <div class="nav-actions">
-                <button id="pwaInstallNavBtn" class="btn btn-outline btn-sm pwa-install-btn" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-weight: 600; border-color: var(--color-gold); color: var(--color-gold);">
-                    <i class="fas fa-download"></i> <span>Install App</span>
-                </button>
-                <a href="#quote" class="btn btn-primary btn-sm" style="margin-left: 8px;">Get a Quote</a>
+                <a href="#quote" class="btn btn-primary btn-sm" >Get a Quote</a>
                 <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
                     <i class="fas fa-bars"></i>
                 </button>
@@ -154,7 +147,6 @@
             <a href="#faq">FAQ</a>
             <a href="#contact">Contact Us</a>
             <a href="client-login.html" style="color: var(--color-gold);"><i class="fas fa-lock"></i> Client Portal</a>
-            <button id="pwaInstallMobileBtn" class="btn btn-outline" style="width: 100%; margin-top: 10px; border-color: var(--color-gold); color: var(--color-gold);"><i class="fas fa-download"></i> Install Orbit Tech App</button>
             <a href="#quote" class="btn btn-primary mt-3">Get a Quote</a>
         </nav>
     </div>
@@ -962,56 +954,8 @@
         </div>
     </footer>
 
-    <!-- PWA INSTALL PROMPT BANNER -->
-    <div id="pwaBanner" class="pwa-floating-banner glass-card" style="display: none;">
-        <div class="pwa-banner-left">
-            <img src="favicon.png" alt="Orbit App" class="pwa-banner-icon">
-            <div class="pwa-banner-text">
-                <strong>Install Orbit Tech Web App</strong>
-                <p>Add to your home screen for instant access & offline speeds</p>
-            </div>
-        </div>
-        <div class="pwa-banner-actions">
-            <button id="pwaBannerInstallBtn" class="btn btn-primary btn-sm"><i class="fas fa-download"></i> Install Now</button>
-            <button id="pwaBannerCloseBtn" class="pwa-banner-close" aria-label="Dismiss banner">&times;</button>
-        </div>
-    </div>
-
-    <!-- PWA INSTALL INSTRUCTIONS MODAL (For iOS / Desktop) -->
-    <div id="pwaGuideModal" class="pwa-guide-modal" style="display: none;">
-        <div class="pwa-guide-content glass-card">
-            <button id="pwaGuideCloseBtn" class="pwa-guide-close">&times;</button>
-            <div class="text-center mb-3">
-                <img src="icon-192.png" alt="Orbit Tech" style="width: 72px; height: 72px; border-radius: 18px; margin: 0 auto 15px auto; box-shadow: 0 8px 25px rgba(255, 215, 0, 0.3);">
-                <h3 class="text-gold">Install Orbit Tech App</h3>
-                <p class="text-muted" style="font-size: 0.95rem;">Install this Progressive Web App directly to your device home screen.</p>
-            </div>
-            
-            <div id="pwaIosGuide" class="pwa-step-card" style="display: none;">
-                <h4><i class="fab fa-apple text-gold"></i> On iPhone / iPad (Safari):</h4>
-                <ol>
-                    <li>Tap the <strong>Share</strong> button <i class="fas fa-arrow-up-from-bracket text-gold"></i> in Safari's bottom toolbar.</li>
-                    <li>Scroll down and tap <strong>Add to Home Screen</strong> <i class="far fa-plus-square text-gold"></i>.</li>
-                    <li>Tap <strong>Add</strong> at top right to complete install.</li>
-                </ol>
-            </div>
-
-            <div id="pwaAndroidGuide" class="pwa-step-card">
-                <h4><i class="fab fa-android text-gold"></i> On Android / Chrome:</h4>
-                <ol>
-                    <li>Click <strong>Install App</strong> on the prompt, or open Chrome's <strong>Three Dots ⋮</strong> menu.</li>
-                    <li>Tap <strong>Install App</strong> or <strong>Add to Home Screen</strong>.</li>
-                    <li>Launch Orbit Tech from your app launcher!</li>
-                </ol>
-                <div class="text-center mt-3">
-                    <button id="pwaModalInstallAction" class="btn btn-primary btn-block"><i class="fas fa-download"></i> Install Now</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Scripts -->
-    <script src="script.js?v=3"></script>
+    <script src="script.js?v=4"></script>
 </body>
 
 </html>

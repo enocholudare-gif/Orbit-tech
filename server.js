@@ -1222,9 +1222,6 @@ app.post('/api/ask-ai', (req, res) => {
         else if (hasWord(['contact', 'email', 'reach', 'touch'])) {
             answer = "You can reach us directly:\n- **Email:** orbitnewsblog@gmail.com\n- **WhatsApp:** [+234 701 076 5268](https://wa.me/+2347010765268)\n- **Location:** Headquarters Nigeria\n- **Upwork:** [Enoch on Upwork](https://www.upwork.com/freelancers/~01afa95ce278481982)\nOr submit a message through the 'Contact Us' form below!";
         }
-        else if (hasWord(['app', 'install', 'pwa', 'phone', 'apk', 'mobile app'])) {
-            answer = "Yes! Orbit Tech is a Progressive Web App (PWA). You can install it on your Android or iPhone directly from your browser menu ('Add to Home Screen') and it will launch as a native app with our gold logo icon!";
-        }
         else if (hasWord(['cost', 'price', 'pricing', 'rate', 'naira', 'dollar', 'estimate', 'estimator', 'how much'])) {
             answer = "Our service pricing is transparent and flexible (in Naira with automatic USD conversion):\n- **Web Development:** Basic from ₦80K ($57), Standard ₦150K ($107), Premium ₦250K ($179)\n- **Page Setup & Verification:** Basic from ₦50K ($36)\n- **Social Media Management:** Basic from ₦80K ($57)\n- **ERP Softwares:** Basic from ₦250K ($179)\n- **Graphics Design:** Basic from ₦8K ($6)\n- **AI & Automation:** Basic from ₦75K ($54)\n- **Mobile App Development:** Basic from ₦250K ($179)\nUse our **Project Estimator** on the homepage to toggle NGN/USD and get an instant quote!";
         }
