@@ -56,9 +56,30 @@
 
     <!-- Styles -->
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/holiday.css">
 </head>
 
 <body>
+    <dialog id="holiday" aria-labelledby="gift-title">
+        <div class="winter-scene" aria-hidden="true"></div>
+        <div class="gift-card">
+            <div class="noel-brand">✦ &nbsp; ORBIT TECH &nbsp; ✦</div>
+            <h2 id="gift-title" tabindex="-1" autofocus>A gift from Santa</h2>
+            <p>Pick a present to start the celebration.</p>
+            <div class="presents">
+                <button aria-label="Open Santa’s red gift"></button>
+                <button aria-label="Open Santa’s gold gift"></button>
+                <button aria-label="Open Santa’s green gift"></button>
+            </div>
+            <small>♫ &nbsp; Opens with music and fireworks</small>
+            <button id="quiet-entry">Enter without sound &nbsp; →</button>
+        </div>
+    </dialog>
+    <audio id="carol" loop preload="metadata" src="assets/noel.mp3"></audio>
+    <button id="holiday-sound" hidden>♫ Sound off</button>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div id="wishes" role="status" hidden></div>
+    <script src="assets/holiday.js"></script>
 
     <!-- Scroll to Top Button -->
     <button id="scrollToTopBtn" aria-label="Scroll to top">
@@ -162,6 +183,7 @@
         <div class="hero-bg-overlay"></div>
         <div class="container hero-content">
             <div class="hero-text" data-animate="fade-up">
+                <div class="holiday-note">✦ Merry Christmas &amp; Happy New Year ✦</div>
                 <h1>Your <span class="text-gold">Agent of Revolution</span></h1>
                 <p>We are a tech company that provides solutions with tech expertise. Empowering forward-thinking businesses with cutting-edge web development, sophisticated AI automation, and premium tech workflows tailored for your exponential growth.</p>
                 <div class="hero-buttons">
