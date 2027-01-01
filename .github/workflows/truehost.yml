@@ -1,0 +1,52 @@
+name: Deploy OrbitTech to Truehost
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: orbittech-production
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.TRUEHOST_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript and prepare application files
+        run: |
+          set -euo pipefail
+          for file in server.js script.js sw.js; do node --check "$file"; done
+          mkdir release
+          shopt -s nullglob
+          cp -r assets *.html *.css *.png *.jpg *.mp4 *.ico manifest.json server.js script.js sw.js package.json package-lock.json release/
+          test -z "$(find release -type l -print -quit)"
+      - name: Update the existing Node.js application
+        env:
+          HOST: ${{ secrets.TRUEHOST_HOST }}
+          PORT: ${{ secrets.TRUEHOST_PORT }}
+          USERNAME: ${{ secrets.TRUEHOST_USER }}
+          KEY: ${{ secrets.TRUEHOST_KEY }}
+          KNOWN_HOSTS: ${{ secrets.TRUEHOST_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host truehost\n HostName %s\n Port %s\n User %s\n BatchMode yes\n StrictHostKeyChecking yes\n' "$HOST" "$PORT" "$USERNAME" > ~/.ssh/config
+          ssh truehost 'test -f orbittech/server.js && test -f nodevenv/orbittech/22/bin/activate && command -v rsync'
+          rsync -rt --delay-updates release/ truehost:orbittech/
+          ssh truehost 'set -e
+            source "$HOME/nodevenv/orbittech/22/bin/activate"
+            cd "$HOME/orbittech"
+            npm install --omit=dev --no-audit --no-fund
+            mkdir -p tmp
+            touch tmp/restart.txt'
+          curl -fsS --retry 4 https://orbittech.com.ng/ -o /dev/null
+          curl -fsS --retry 4 https://orbittech.com.ng/api/projects | node -e "JSON.parse(require('fs').readFileSync(0,'utf8'))"
